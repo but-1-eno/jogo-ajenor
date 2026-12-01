@@ -129,6 +129,7 @@ function criarCena3D(canvas) {
   const view = lookAt(eye, target);
   const distance = Math.hypot(...subtract(eye, target));
   let halfWidth = 2.85 / distance;
+  let viewProjection;
   const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   gl.uniform3fv(uniforms.Eye, eye);
 
@@ -147,7 +148,8 @@ function criarCena3D(canvas) {
 
   function updateProjection() {
     const halfHeight = halfWidth * canvas.height / canvas.width;
-    gl.uniformMatrix4fv(uniforms.ViewProjection, false, multiply(perspective(halfWidth, halfHeight), view));
+    viewProjection = multiply(perspective(halfWidth, halfHeight), view);
+    gl.uniformMatrix4fv(uniforms.ViewProjection, false, viewProjection);
   }
 
   function draw(node, parentWorld) {
@@ -197,8 +199,7 @@ function criarCena3D(canvas) {
 
   function acerta({ node, center, radii }, clientX, clientY) {
     const direction = screenRay(clientX, clientY);
-    let world = transform(node);
-    for (let parent = node.parent; parent; parent = parent.parent) world = multiply(transform(parent), world);
+    const world = worldTransform(node);
 
     const inverseTranspose = normalMatrix(world);
     const relativeEye = subtract(eye, world.subarray(12, 15));
@@ -209,13 +210,27 @@ function criarCena3D(canvas) {
     return discriminant >= 0 && -along + Math.sqrt(discriminant) >= 0;
   }
 
+  function worldTransform(node) {
+    let world = transform(node);
+    for (let parent = node.parent; parent; parent = parent.parent) world = multiply(transform(parent), world);
+    return world;
+  }
+
+  function projeta({ node, center: [x, y, z] }) {
+    const localToClip = multiply(viewProjection, worldTransform(node));
+    const clip = index => localToClip[index] * x + localToClip[index + 4] * y + localToClip[index + 8] * z + localToClip[index + 12];
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const depth = clip(3);
+    return [left + width * (1 + clip(0) / depth) / 2, top + height * (1 - clip(1) / depth) / 2];
+  }
+
   function pontoNoChao(clientX, clientY) {
     const ray = screenRay(clientX, clientY);
     const range = ray[1] < 0 ? Math.min(distance * 2.2, -eye[1] / ray[1]) : distance * 2.2;
     return [eye[0] + ray[0] * range, eye[2] + ray[2] * range];
   }
 
-  return { api, scene, resize, render, acerta, pontoNoChao };
+  return { api, scene, resize, render, acerta, pontoNoChao, projeta };
 }
 
 function subtract(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }

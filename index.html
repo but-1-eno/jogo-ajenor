@@ -10,6 +10,7 @@
   <script src="modelo-ajenor.js" defer></script>
   <script src="assets/galgo-som-1.js" defer></script>
   <script src="sons.js" defer></script>
+  <script src="tutorial.js" defer></script>
   <script src="jogo.js" defer></script>
 </head>
 <body>
@@ -18,5 +19,20 @@
     <p id="erro" hidden>Este navegador precisa de WebGL para mostrar o Ajenor em 3D.</p>
     <noscript>Ative o JavaScript para ver o Ajenor.</noscript>
   </main>
+  <section class="tutorial" id="tutorial" aria-labelledby="tutorial-titulo" hidden>
+    <div class="tutorial-alvo" aria-hidden="true">
+      <span data-tutorial-alvo>Clicar</span>
+    </div>
+    <div class="tutorial-cartao">
+      <div class="tutorial-cabecalho">
+        <h1 id="tutorial-titulo">Como brincar</h1>
+        <button type="button">Pular tutorial</button>
+      </div>
+      <p class="tutorial-etapa" aria-live="polite">
+        <strong data-tutorial-etapa>1 de 3</strong>
+        <span data-tutorial-instrucao>Clique uma vez nas costas para o Ajenor levantar.</span>
+      </p>
+    </div>
+  </section>
 </body>
 </html>

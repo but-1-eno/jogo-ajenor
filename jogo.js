@@ -4,6 +4,7 @@
   const error = document.querySelector('#erro');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sounds = criarSonsAjenor();
+  const tutorial = criarTutorial(document.querySelector('#tutorial'), pularTutorial);
   const sleepAfter = 30_000;
   const holdFor = 2000;
   const doubleTapWindow = 320;
@@ -67,6 +68,11 @@
   function wakeUp(now) {
     introPending = false;
     sleepAt = now + sleepAfter;
+    if (tutorial.aberto) {
+      posture = 'lying';
+      transition(now, [750, 'lying']);
+      return;
+    }
     posture = 'standing';
     const { stand, sit } = poseAt(now);
     const wasDown = stand + sit < 0.02;
@@ -88,27 +94,44 @@
     if (posture === next || posture === 'sleeping') return;
     posture = next;
     if (next !== 'standing') impact = undefined;
-    transition(now, [850, next]);
+    if (next === 'standing' && poseAt(now).wake < .97) transition(now, [450, 'lying'], [850, next]);
+    else transition(now, [850, next]);
   }
 
   function singleTap(now) {
-    if (pendingTap.onBack) changePosture('standing', now);
+    if (!tutorial.aberto && pendingTap.onBack) changePosture('standing', now);
     pendingTap = undefined;
   }
 
   function finishTap(now, onBack) {
+    if (tutorial.aberto && tutorial.aceita('clicar')) {
+      if (onBack) {
+        changePosture('standing', now);
+        tutorial.completar('clicar');
+      }
+      return;
+    }
+    if (!tutorial.aceita('duplo')) return;
     if (pendingTap && now <= pendingTap.until) {
       pendingTap = undefined;
       changePosture(posture === 'sitting' ? 'lying' : 'sitting', now);
+      tutorial.completar('duplo');
       return;
     }
     if (pendingTap) singleTap(now);
-    pendingTap = { until: now + doubleTapWindow, onBack };
+    pendingTap = { until: now + (tutorial.aberto ? 450 : doubleTapWindow), onBack };
   }
 
   function contact(now) {
     lastContact = now;
     sleepAt = now + sleepAfter;
+  }
+
+  function pularTutorial(gesture) {
+    const now = performance.now();
+    pendingTap = undefined;
+    if (gesture === 'clicar' && !introPending) changePosture('standing', now);
+    contact(now);
   }
 
   function aimAt(event) {
@@ -128,7 +151,7 @@
   }
 
   function knock(now) {
-    if (!pointer || pointer.knock || now - pointer.start < holdFor) return;
+    if (!pointer || pointer.knock || now - pointer.start < holdFor || !tutorial.aceita('segurar')) return;
     const { clientX, clientY, type } = pointer;
     const [targetX, targetZ] = renderer.pontoNoChao(clientX, clientY);
     const dx = targetX - location.x;
@@ -146,6 +169,7 @@
     const barks = Math.random() < 1 / 3 ? (Math.random() < .5 ? 1 : 2) : 0;
     impact = pointer.knock = { now, origin: { ...location }, towardX, towardZ, heading, travel, moveAt,
       barks, played: sounds.tocar(barks) };
+    tutorial.completar('segurar');
     contact(now);
     markTouch(clientX, clientY, true);
 
@@ -252,7 +276,7 @@
     const elapsed = now - firstFrame;
     if (introPending && elapsed >= 2000) wakeUp(now);
     if (pendingTap && now > pendingTap.until) singleTap(now);
-    if (!pointer && now >= sleepAt) lieDownAndSleep(now);
+    if (!tutorial.aberto && !pointer && now >= sleepAt) lieDownAndSleep(now);
     knock(now);
     const motion = reducedMotion.matches ? 0.28 : 1;
     const { wake, stand, sit } = poseAt(now);
@@ -274,6 +298,7 @@
       alert: search?.alert, step: search?.step, phase: search?.phase, bark: search?.bark,
       x: location.x, z: location.z, heading: location.heading });
     renderer.render(location.x, location.z, location.heading);
+    if (tutorial.aberto) tutorial.apontar(...renderer.projeta(dog.costas));
     frameId = requestAnimationFrame(animate);
   }
 
@@ -283,6 +308,7 @@
       if (!renderer) throw new Error('WebGL indisponível');
       dog = criarAjenor3D(renderer.api, renderer.scene);
       renderer.resize();
+      tutorial.exibir();
       previousFrame = undefined;
       error.hidden = true;
       frameId = requestAnimationFrame(animate);
