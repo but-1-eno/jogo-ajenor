@@ -1,0 +1,42 @@
+:root { color-scheme: light; background: #fff; }
+body { margin: 0; }
+.game {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+canvas {
+  display: block;
+  grid-area: 1 / 1;
+  width: min(100%, 62vh, 36rem);
+  height: 100vh;
+  width: min(100%, 62svh, 36rem);
+  height: 100svh;
+}
+#erro, noscript { grid-area: 1 / 1; z-index: 1; margin: 1rem; text-align: center; font: 1rem/1.5 system-ui, sans-serif; color: #46352e; }
+.marca-toque {
+  position: fixed;
+  z-index: 2;
+  width: .65rem;
+  height: .65rem;
+  border: 1.5px solid #a35f42;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: onda .4s ease-out both;
+}
+.marca-toque.toc { width: .95rem; height: .95rem; border-color: #9d4431; }
+@keyframes onda {
+  from { opacity: .78; transform: translate(-50%, -50%) scale(.55); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(3.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marca-toque { animation-name: sumir; }
+}
+@keyframes sumir {
+  from { opacity: .72; transform: translate(-50%, -50%); }
+  to { opacity: 0; transform: translate(-50%, -50%); }
+}

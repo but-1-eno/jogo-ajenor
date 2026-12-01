@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Ajenor · Bichinho virtual</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="cena-3d.js" defer></script>
+  <script src="modelo-ajenor.js" defer></script>
+  <script src="assets/galgo-som-1.js" defer></script>
+  <script src="sons.js" defer></script>
+  <script src="jogo.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <canvas id="cena" role="img" aria-label="Ajenor em 3D. Toque nas costas para ele levantar. Dê dois toques para ele sentar ou deitar. Segure por dois segundos para dar um toc."></canvas>
+    <p id="erro" hidden>Este navegador precisa de WebGL para mostrar o Ajenor em 3D.</p>
+    <noscript>Ative o JavaScript para ver o Ajenor.</noscript>
+  </main>
+</body>
+</html>
