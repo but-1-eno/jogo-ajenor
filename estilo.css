@@ -41,6 +41,25 @@ canvas {
   to { opacity: 0; transform: translate(-50%, -50%); }
 }
 
+.tutorial-botao {
+  position: fixed;
+  z-index: 2;
+  top: max(.8rem, env(safe-area-inset-top));
+  right: max(.8rem, env(safe-area-inset-right));
+  min-height: 36px;
+  padding: .25rem .85rem;
+  border: 1px solid rgba(105, 105, 105, .28);
+  border-radius: 999px;
+  background: transparent;
+  color: #686868;
+  font: 350 .8125rem/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tutorial-botao:hover { border-color: #8a8a8a; }
+.tutorial-botao:focus-visible { outline: 2px solid #757575; outline-offset: 3px; }
+.tutorial:not([hidden]) ~ .tutorial-botao { visibility: hidden; }
+
 .tutorial {
   --alvo-x: 59%;
   --alvo-y: 50%;

@@ -2,6 +2,7 @@
   const screen = document.querySelector('.game');
   const canvas = document.querySelector('#cena');
   const error = document.querySelector('#erro');
+  const tutorialButton = document.querySelector('#meu-tutorial');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sounds = criarSonsAjenor();
   const tutorial = criarTutorial(document.querySelector('#tutorial'), pularTutorial);
@@ -94,7 +95,9 @@
     if (posture === next || posture === 'sleeping') return;
     posture = next;
     if (next !== 'standing') impact = undefined;
-    if (next === 'standing' && poseAt(now).wake < .97) transition(now, [450, 'lying'], [850, next]);
+    const { wake, stand, sit } = poseAt(now);
+    const prepareToRise = wake < .97 || (tutorial.aberto && stand + sit > .02);
+    if (next === 'standing' && prepareToRise) transition(now, [450, 'lying'], [850, next]);
     else transition(now, [850, next]);
   }
 
@@ -133,6 +136,17 @@
     if (gesture === 'clicar' && !introPending) changePosture('standing', now);
     contact(now);
   }
+
+  tutorialButton.addEventListener('click', () => {
+    if (!dog || tutorial.aberto) return;
+    const now = performance.now();
+    pendingTap = pointer = impact = undefined;
+    introPending = false;
+    posture = 'lying';
+    transition(now, [560, 'lying']);
+    contact(now);
+    tutorial.reabrir();
+  });
 
   function aimAt(event) {
     const bounds = canvas.getBoundingClientRect();
@@ -309,6 +323,7 @@
       dog = criarAjenor3D(renderer.api, renderer.scene);
       renderer.resize();
       tutorial.exibir();
+      tutorialButton.hidden = false;
       previousFrame = undefined;
       error.hidden = true;
       frameId = requestAnimationFrame(animate);

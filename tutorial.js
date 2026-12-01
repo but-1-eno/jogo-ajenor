@@ -60,11 +60,16 @@ function criarTutorial(view, onSkip) {
     if (event.key === 'Escape') pular();
   });
 
-  function exibir() {
-    if (opened || wasShown()) return;
+  function reabrir() {
     opened = true;
+    step = 0;
     showStep();
     view.hidden = false;
+  }
+
+  function exibir() {
+    if (opened || wasShown()) return;
+    reabrir();
     rememberOpening();
   }
 
@@ -84,5 +89,5 @@ function criarTutorial(view, onSkip) {
     else showStep();
   }
 
-  return { exibir, apontar, aceita, completar, get aberto() { return !view.hidden; } };
+  return { exibir, reabrir, apontar, aceita, completar, get aberto() { return !view.hidden; } };
 }
